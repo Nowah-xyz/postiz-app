@@ -1,0 +1,7 @@
+FROM nowah/postiz:x-oauth2-1dab44d
+WORKDIR /app
+COPY libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts libraries/nestjs-libraries/src/integrations/social/linkedin.provider.ts
+COPY tests/nowah/linkedin-auth.test.cjs tests/nowah/linkedin-auth.test.cjs
+RUN node --test tests/nowah/linkedin-auth.test.cjs
+ENV NODE_OPTIONS=--max-old-space-size=8192
+RUN pnpm run build:backend && pnpm run build:orchestrator
