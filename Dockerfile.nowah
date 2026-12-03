@@ -1,0 +1,10 @@
+# Extend the exact deployed upstream release, preserving its locked dependencies.
+FROM ghcr.io/gitroomhq/postiz-app:v2.26.1@sha256:7db231e7a04a0ec8a39b37c1d38cfad70d73fee746148cbbecd86d235657ecdf
+WORKDIR /app
+COPY libraries/nestjs-libraries/src/integrations/social/x.provider.ts libraries/nestjs-libraries/src/integrations/social/x.provider.ts
+COPY apps/frontend/src/components/launches/continue.integration.tsx apps/frontend/src/components/launches/continue.integration.tsx
+COPY tests/nowah tests/nowah
+RUN node --test tests/nowah/x-oauth2.test.cjs
+ENV NODE_OPTIONS=--max-old-space-size=8192
+RUN pnpm run build:backend && pnpm run build:orchestrator
+RUN pnpm --filter ./apps/frontend exec next build --webpack

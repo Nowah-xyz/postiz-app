@@ -1,3 +1,36 @@
+## Nowah fork: X OAuth 2.0
+
+This branch extends upstream v2.26.1 with X user authorization via OAuth 2.0
+Authorization Code + PKCE. Set `X_CLIENT_ID` and `X_CLIENT_SECRET` in the server
+environment. These are the OAuth 2.0 credentials from a **Web App / Automated App
+or Bot**, not Consumer Keys or an app-only Bearer Token. Register the exact callback
+`https://YOUR_POSTIZ_DOMAIN/integrations/social/x` in the X developer console.
+
+New connections prefer OAuth 2.0 when `X_CLIENT_ID` is configured. The provider
+requests `tweet.read`, `tweet.write`, `users.read`, `offline.access`, `media.write`,
+and `like.read`. User tokens are stored with an `oauth2:` marker, renewed through
+Postiz's refresh workflow, and used for v2 publishing, media, replies and analytics.
+Existing OAuth 1.0a tokens retain their original path and require their original
+`X_API_KEY` / `X_API_SECRET`. X is retiring that legacy protocol; reconnect those
+accounts with OAuth 2.0 before its removal. Other social providers are unchanged.
+
+Build the pinned upstream image plus this patch:
+
+```sh
+docker build -f Dockerfile.nowah -t nowah/postiz:x-oauth2-v2.26.1 .
+```
+
+The image build runs `node --test tests/nowah/x-oauth2.test.cjs`, then compiles the
+backend, orchestrator and frontend. Tests mock token exchange and posting; live
+account authorization and publishing still require an authorized X account and
+app access. Configure both OAuth 2.0 variables in the `postiz` Compose service,
+select the custom image, and recreate only that service. Keep credentials out of
+the repository and image. Each X account must authorize separately.
+
+Upstream license and attribution are retained below.
+
+---
+
 <p align="center">
   <a href="https://postiz.com/" target="_blank">
   <picture>
