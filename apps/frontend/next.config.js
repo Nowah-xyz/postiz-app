@@ -3,6 +3,9 @@ import { withSentryConfig } from '@sentry/nextjs';
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // DOMPurify's server adapter loads jsdom assets relative to its package.
+  // Keep that adapter in node_modules so webpack does not relocate those paths.
+  serverExternalPackages: ['isomorphic-dompurify'],
   experimental: {
     proxyTimeout: 90_000,
   },

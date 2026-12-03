@@ -7,4 +7,5 @@ COPY tests/nowah tests/nowah
 RUN node --test tests/nowah/x-oauth2.test.cjs
 ENV NODE_OPTIONS=--max-old-space-size=8192
 RUN pnpm run build:backend && pnpm run build:orchestrator
+COPY apps/frontend/next.config.js apps/frontend/next.config.js
 RUN pnpm --filter ./apps/frontend exec next build --webpack
