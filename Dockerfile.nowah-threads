@@ -1,0 +1,10 @@
+FROM nowah/postiz:linkedin-personal-v1
+WORKDIR /app
+COPY libraries/nestjs-libraries/src/integrations/social/threads.provider.ts libraries/nestjs-libraries/src/integrations/social/threads.provider.ts
+COPY libraries/nestjs-libraries/src/dtos/posts/providers-settings/threads.dto.ts libraries/nestjs-libraries/src/dtos/posts/providers-settings/threads.dto.ts
+COPY apps/frontend/src/components/new-launch/providers/threads/threads.provider.tsx apps/frontend/src/components/new-launch/providers/threads/threads.provider.tsx
+COPY tests/nowah/threads-topic.test.cjs tests/nowah/threads-topic.test.cjs
+RUN node --test tests/nowah/threads-topic.test.cjs
+ENV NODE_OPTIONS=--max-old-space-size=8192
+RUN pnpm run build:backend && pnpm run build:orchestrator
+RUN pnpm --filter ./apps/frontend exec next build --webpack

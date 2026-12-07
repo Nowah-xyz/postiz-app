@@ -271,7 +271,8 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
     message: string,
     isCarouselItem = false,
     replyToId?: string,
-    madeWithAi = false
+    madeWithAi = false,
+    topicTag?: string
   ): Promise<string> {
     const mediaType = hasExtension(media.path, 'mp4')
       ? 'video_url'
@@ -284,6 +285,7 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
       // is_made_with_ai is rejected on carousel items, it goes on the carousel
       // container instead
       ...(madeWithAi && !isCarouselItem ? { is_made_with_ai: 'true' } : {}),
+      ...(topicTag && !isCarouselItem ? { topic_tag: topicTag } : {}),
       media_type: mediaType === 'video_url' ? 'VIDEO' : 'IMAGE',
       text: message,
       access_token: accessToken,
@@ -307,7 +309,8 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
     media: { path: string }[],
     message: string,
     replyToId?: string,
-    madeWithAi = false
+    madeWithAi = false,
+    topicTag?: string
   ): Promise<string> {
     // Create each media item
     const mediaIds = [];
@@ -334,6 +337,7 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
       children: mediaIds.join(','),
       ...(replyToId ? { reply_to_id: replyToId } : {}),
       ...(madeWithAi ? { is_made_with_ai: 'true' } : {}),
+      ...(topicTag ? { topic_tag: topicTag } : {}),
       access_token: accessToken,
     });
 
@@ -355,12 +359,14 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
     message: string,
     replyToId?: string,
     quoteId?: string,
-    madeWithAi = false
+    madeWithAi = false,
+    topicTag?: string
   ): Promise<string> {
     const form = new FormData();
     form.append('media_type', 'TEXT');
     form.append('text', message);
     form.append('access_token', accessToken);
+    if (topicTag) form.append('topic_tag', topicTag);
 
     if (madeWithAi) {
       form.append('is_made_with_ai', 'true');
@@ -417,6 +423,7 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
     quoteId?: string
   ): Promise<string> {
     const madeWithAi = this.assetBoolean(postDetails.settings?.made_with_ai);
+    const topicTag = postDetails.settings?.topic_tag?.trim();
 
     // Handle content creation based on media type
     if (!postDetails.media || postDetails.media.length === 0) {
@@ -427,7 +434,8 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
         postDetails.message,
         replyToId,
         quoteId,
-        madeWithAi
+        madeWithAi,
+        topicTag
       );
     } else if (postDetails.media.length === 1) {
       // Single media content
@@ -438,7 +446,8 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
         postDetails.message,
         false,
         replyToId,
-        madeWithAi
+        madeWithAi,
+        topicTag
       );
     } else {
       // Carousel content
@@ -448,7 +457,8 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
         postDetails.media,
         postDetails.message,
         replyToId,
-        madeWithAi
+        madeWithAi,
+        topicTag
       );
     }
   }
@@ -479,6 +489,7 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
       active_thread_finisher: boolean;
       thread_finisher: string;
       made_with_ai?: boolean;
+      topic_tag?: string;
     }>[],
     integration: Integration
   ): Promise<PostResponse[]> {
@@ -488,6 +499,7 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
 
     const [firstPost] = postDetails;
     const madeWithAi = this.assetBoolean(firstPost.settings?.made_with_ai);
+    const topicTag = firstPost.settings?.topic_tag?.trim();
 
     // Carousels: only create the child containers here, the carousel container
     // itself is created by finalizePost once the children are processed.
@@ -516,6 +528,7 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
             childIds,
             message: firstPost.message,
             ...(madeWithAi ? { madeWithAi } : {}),
+            ...(topicTag ? { topicTag } : {}),
           },
         },
       ];
@@ -531,7 +544,8 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
             firstPost.message,
             undefined,
             undefined,
-            madeWithAi
+            madeWithAi,
+            topicTag
           )
         : await this.createSingleMediaContent(
             userId,
@@ -540,7 +554,8 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
             firstPost.message,
             false,
             undefined,
-            madeWithAi
+            madeWithAi,
+            topicTag
           );
 
     return [
@@ -562,6 +577,7 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
       containerId?: string;
       message?: string;
       madeWithAi?: boolean;
+      topicTag?: string;
     },
     integration: Integration
   ): Promise<PendingCheckResponse> {
@@ -608,6 +624,7 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
       containerId?: string;
       message?: string;
       madeWithAi?: boolean;
+      topicTag?: string;
     },
     integration: Integration
   ): Promise<PendingCheckResponse> {
@@ -620,6 +637,7 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
         media_type: 'CAROUSEL',
         children: (pendingData.childIds || []).join(','),
         ...(pendingData.madeWithAi ? { is_made_with_ai: 'true' } : {}),
+        ...(pendingData.topicTag ? { topic_tag: pendingData.topicTag } : {}),
         access_token: accessToken,
       });
 
@@ -663,6 +681,7 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
       active_thread_finisher: boolean;
       thread_finisher: string;
       made_with_ai?: boolean;
+      topic_tag?: string;
     }>[],
     integration: Integration
   ): Promise<PostResponse[]> {
@@ -737,6 +756,7 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
       active_thread_finisher: boolean;
       thread_finisher: string;
       made_with_ai?: boolean;
+      topic_tag?: string;
     }>[],
     integration: Integration
   ): Promise<PostResponse[]> {
